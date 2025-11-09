@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+:root {
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  box-sizing: border-box;
+
+  --icon-color-light: #000000;
+  --icon-color-dark: #e3e3e3;
+
+   /* Light theme: higher = darker */
+  --theme-light-50:  #ffffff;
+  --theme-light-100: #f5f5f5;
+  --theme-light-200: #e0e0e0;
+  --theme-light-300: #cccccc;
+  --theme-light-400: #b3b3b3;
+  --theme-light-500: #999999;
+  --theme-light-600: #808080;
+  --theme-light-700: #666666;
+  --theme-light-800: #4d4d4d;
+  --theme-light-900: #333333;
+  --theme-light-950: #1a1a1a;
+
+  /* Dark theme: higher = lighter */
+  --theme-dark-50:  #000000;
+  --theme-dark-100: #1a1a1a;
+  --theme-dark-200: #2b2b2b;
+  --theme-dark-300: #4d4d4d;
+  --theme-dark-400: #666666;
+  --theme-dark-500: #808080;
+  --theme-dark-600: #999999;
+  --theme-dark-700: #b3b3b3;
+  --theme-dark-800: #cccccc;
+  --theme-dark-900: #e0e0e0;
+  --theme-dark-950: #f5f5f5;
+
+  color-scheme: light dark;
+  color: var(--text-color);
+  background-color: #242424;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+
+:root[data-theme="light"] {
+  --icon-color: var(--icon-color-light);
+
+  --theme-color-50: var(--theme-light-50);
+  --theme-color-100: var(--theme-light-100);
+  --theme-color-200: var(--theme-light-200);
+  --theme-color-300: var(--theme-light-300);
+  --theme-color-400: var(--theme-light-400);
+  --theme-color-500: var(--theme-light-500);
+  --theme-color-600: var(--theme-light-600);
+  --theme-color-700: var(--theme-light-700);
+  --theme-color-800: var(--theme-light-800);
+  --theme-color-900: var(--theme-light-900);
+  --theme-color-950: var(--theme-light-950);
+}
+
+
+:root[data-theme="dark"] {
+  --icon-color: var(--icon-color-dark);
+
+  --theme-color-50: var(--theme-dark-50);
+  --theme-color-100: var(--theme-dark-100);
+  --theme-color-200: var(--theme-dark-200);
+  --theme-color-300: var(--theme-dark-300);
+  --theme-color-400: var(--theme-dark-400);
+  --theme-color-500: var(--theme-dark-500);
+  --theme-color-600: var(--theme-dark-600);
+  --theme-color-700: var(--theme-dark-700);
+  --theme-color-800: var(--theme-dark-800);
+  --theme-color-900: var(--theme-dark-900);
+  --theme-color-950: var(--theme-dark-950);
+}
+
+@theme {
+  --color-theme-50: var(--theme-color-50);
+  --color-theme-100: var(--theme-color-100);
+  --color-theme-200: var(--theme-color-200);
+  --color-theme-300: var(--theme-color-300);
+  --color-theme-400: var(--theme-color-400);
+  --color-theme-500: var(--theme-color-500);
+  --color-theme-600: var(--theme-color-600);
+  --color-theme-700: var(--theme-color-700);
+  --color-theme-800: var(--theme-color-800);
+  --color-theme-900: var(--theme-color-900);
+  --color-theme-950: var(--theme-color-950);
+
+  --color-theme-bg: var(--color-theme-200);
+  --color-theme-fg: var(--color-theme-300);
+  --color-theme-txt: var(--color-theme-950);
+}
