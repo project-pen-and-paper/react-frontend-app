@@ -2,19 +2,24 @@ import P2pConn from "./p2pConn";
 
 type SystemDataChannelMessageType = 'sync-id';
 
-interface SystemDataChannelMessage {
+interface ISystemDataChannelMessage {
     type: SystemDataChannelMessageType;
     senderId: string;
     payload: string;
 }
 
-interface ConnectionObject {
+export interface IConnectionObject {
     id: string;
     offerOrAnswer: string;
     ice?: string[];
 }
 
-interface Connection {
+export interface IOpenConnection {
+    connObj: IConnectionObject;
+    getP2pConnId: () => string;
+}
+
+interface IConnection {
     id: string;
     conn: P2pConn;
     synced: boolean;
@@ -23,7 +28,7 @@ interface Connection {
 export default class ConnectionManager {
     private static instance: ConnectionManager;
     private static managerId: string = crypto.randomUUID();
-    private p2pConnInstances: Connection[] = [];
+    private p2pConnInstances: IConnection[] = [];
     private labelHandlers: Map<string, (message: object) => void> = new Map();
 
     public static get getManagerId(): string {
@@ -44,54 +49,69 @@ export default class ConnectionManager {
     }
 
     // First step in creating a P2P connection as host
-    public p2pConnAsHost(vanilla?: boolean): Promise<ConnectionObject> {
+    public p2pConnAsHost(vanilla?: boolean): Promise<IOpenConnection> {
         return new Promise((resolve) => {
             const tempId = crypto.randomUUID();
             const conn = P2pConn.newP2pConn();
+            const p2pConnInstance: IConnection = { id: tempId, conn, synced: false };
+            const openConnection: IOpenConnection = { connObj: { id: tempId, offerOrAnswer: "" }, getP2pConnId: () => p2pConnInstance.id };
 
             if (vanilla) {
                 conn.onFinishedIceGathering(() => {
-                    resolve({ id: tempId, offerOrAnswer: conn.getOfferOrAnswer()!, ice: conn.getICECandidates() });
+                    openConnection.connObj.offerOrAnswer = conn.getOfferOrAnswer()!;
+                    openConnection.connObj.ice = conn.getICECandidates();
+
+                    resolve(openConnection);
                 });
             }
 
-            this.p2pConnInstances.push({ id: tempId, conn, synced: false });
+            this.p2pConnInstances.push(p2pConnInstance);
             this.setDataChannels(conn);
 
             conn.host().then(() => {
                 if (!vanilla) {
-                    resolve({ id: tempId, offerOrAnswer: conn.getOfferOrAnswer()! });
+                    openConnection.connObj.offerOrAnswer = conn.getOfferOrAnswer()!;
+
+                    resolve(openConnection);
                 }
             });
         });
     }
 
     // Second step as guest, after receiving the offer from the host
-    public p2pConnAsGuest(offerConnectionObject: ConnectionObject): Promise<ConnectionObject> {
+    public p2pConnAsGuest(offerConnectionObject: IConnectionObject): Promise<IOpenConnection> {
         return new Promise((resolve) => {
             const vanilla = offerConnectionObject.ice != null;
             const tempId = crypto.randomUUID();
             const conn = P2pConn.newP2pConn();
+            const p2pConnInstance: IConnection = { id: tempId, conn, synced: false };
+            const openConnection: IOpenConnection = { connObj: { id: tempId, offerOrAnswer: "" }, getP2pConnId: () => tempId };
+
 
             if (vanilla) {
                 conn.onFinishedIceGathering(() => {
                     conn.addIceCandidate(offerConnectionObject.ice ?? []);
-                    resolve({ id: offerConnectionObject.id, offerOrAnswer: conn.getOfferOrAnswer()!, ice: conn.getICECandidates() });
+                    openConnection.connObj.offerOrAnswer = conn.getOfferOrAnswer()!;
+                    openConnection.connObj.ice = conn.getICECandidates();
+
+                    resolve(openConnection);
                 });
             }
 
-            this.p2pConnInstances.push({ id: tempId, conn, synced: false });
+            this.p2pConnInstances.push(p2pConnInstance);
             this.setDataChannels(conn);
             conn.guest(offerConnectionObject.offerOrAnswer).then(() => {
                 if (!vanilla) {
-                    resolve({ id: offerConnectionObject.id, offerOrAnswer: conn.getOfferOrAnswer()! });
+                    openConnection.connObj.offerOrAnswer = conn.getOfferOrAnswer()!;
+
+                    resolve(openConnection);
                 }
             });
         });
     }
 
     // Final step as host, after receiving the answer from the guest. Next step is not needed if ice candidates are passed here.
-    public async acceptAnswerAsHost(answerConnectionObject: ConnectionObject): Promise<void> {
+    public async acceptAnswerAsHost(answerConnectionObject: IConnectionObject): Promise<void> {
         const P2pConnInstance = this.p2pConnInstances.find(conn => conn.id === answerConnectionObject.id);
 
         if (!P2pConnInstance) throw new Error(`No P2P connection found for ID: ${answerConnectionObject.id}`);
@@ -157,13 +177,13 @@ export default class ConnectionManager {
             throw new Error(`No P2P connection found for ID: ${id}`);
 
         P2pConnInstance.conn.sendMessage("system", 
-            JSON.stringify({ type, senderId: ConnectionManager.managerId, payload } as SystemDataChannelMessage)
+            JSON.stringify({ type, senderId: ConnectionManager.managerId, payload } as ISystemDataChannelMessage)
         );
         
     }
 
     private handleSystemMessage(p2pConn: P2pConn, message: string): void {
-        const { type, senderId }: SystemDataChannelMessage = JSON.parse(message);
+        const { type, senderId }: ISystemDataChannelMessage = JSON.parse(message);
 
         switch (type) {
             case 'sync-id': {
